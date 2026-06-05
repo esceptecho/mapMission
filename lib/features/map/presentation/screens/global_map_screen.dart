@@ -27,7 +27,8 @@ class GlobalMapScreen extends StatefulWidget {
   State<GlobalMapScreen> createState() => _GlobalMapScreenState();
 }
 
-class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProviderStateMixin {
+class _GlobalMapScreenState extends State<GlobalMapScreen>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late MapAnimationProvider _animationProvider;
   final MapController _mapController = MapController();
@@ -67,19 +68,21 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
 
     _pageController = PageController(
       initialPage: 0,
-      viewportFraction: 0.85, // Esto permite ver un poco de la siguiente tarjeta
+      viewportFraction:
+          0.85, // Esto permite ver un poco de la siguiente tarjeta
     );
 
     // Configurar el scroll automático
     _startAutoScroll();
 
     // Generamos los posts una sola vez al cargar la pantalla
-  _animationProvider.generateMockFeed();
+    _animationProvider.generateMockFeed();
   }
 
-   void _startAutoScroll() {
+  void _startAutoScroll() {
     _autoScrollTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
-      final provider = 50; // puntos totales que tenemos en el mock (ajusta según tu lógica real)
+      final provider =
+          50; // puntos totales que tenemos en el mock (ajusta según tu lógica real)
       if (provider.isNaN) return;
 
       if (_currentPage < provider - 1) {
@@ -101,7 +104,10 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
   Future<String> getAddressFromLatLng(double latitude, double longitude) async {
     try {
       // 1. Obtenemos la lista de "Placemarks" (lugares) para esas coordenadas
-      List<Placemark> placemarks = await placemarkFromCoordinates(latitude, longitude);
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        latitude,
+        longitude,
+      );
 
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];
@@ -128,7 +134,6 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
     super.dispose();
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -152,38 +157,44 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                     flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
                   cameraConstraint: CameraConstraint.containLatitude(-85, 85),
-                  
+
                   // 3. Escuchamos los cambios de posición para actualizar los usuarios visibles
                   onPositionChanged: (position, hasGesture) {
                     _animationProvider.updateZoom(position.zoom);
 
                     // Si el timer está corriendo, lo cancelamos
                     if (_debounce?.isActive ?? false) _debounce!.cancel();
-                    
+
                     setState(() {
-                                          // Esperamos 150ms de "silencio" antes de ejecutar el filtro
-                    _debounce = Timer(const Duration(milliseconds: 150), () {
-                      final visibleBounds = position.visibleBounds; // En versiones recientes es .bounds o .visibleBounds
-                      
-                      // Filtramos los usuarios para quedarnos solo con los que están dentro del área visible
-                      final visibleUsers = _animationProvider.users.where((user) {
-                        // Verificamos si la ubicación del usuario está dentro del cuadro visible
-                        return visibleBounds.contains(user.realLocation);
-                      }).toList();
+                      // Esperamos 150ms de "silencio" antes de ejecutar el filtro
+                      _debounce = Timer(const Duration(milliseconds: 150), () {
+                        final visibleBounds = position
+                            .visibleBounds; // En versiones recientes es .bounds o .visibleBounds
 
-                      // 3. Actualizamos el provider en tiempo real - ACTUALIZAMOS EL PROVIDER AQUÍ (Fuera del build)
-                      _animationProvider.updateVisibleUsers(visibleUsers);
-                    });
-                    });
+                        // Filtramos los usuarios para quedarnos solo con los que están dentro del área visible
+                        final visibleUsers = _animationProvider.users.where((
+                          user,
+                        ) {
+                          // Verificamos si la ubicación del usuario está dentro del cuadro visible
+                          return visibleBounds.contains(user.realLocation);
+                        }).toList();
 
-                  }
+                        // 3. Actualizamos el provider en tiempo real - ACTUALIZAMOS EL PROVIDER AQUÍ (Fuera del build)
+                        _animationProvider.updateVisibleUsers(visibleUsers);
+                      });
+                    });
+                  },
                 ),
 
                 children: [
                   AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 600), // Duración de la transición
+                    duration: const Duration(
+                      milliseconds: 600,
+                    ), // Duración de la transición
                     child: TileLayer(
-                      key: ValueKey(isDark), // ¡IMPORTANTE! La Key le dice al widget que debe animar el cambio
+                      key: ValueKey(
+                        isDark,
+                      ), // ¡IMPORTANTE! La Key le dice al widget que debe animar el cambio
                       urlTemplate: isDark ? MapThemes.dark : MapThemes.light,
                       userAgentPackageName: 'com.themmapp.app',
                     ),
@@ -195,12 +206,16 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                     MapOverlayEngine(provider: _animationProvider),
 
                   // CAPA 2: Clusters y Avatares
-                  if (!_animationProvider.useHighPerformanceMode) 
+                  if (!_animationProvider.useHighPerformanceMode)
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 800),
-                      transitionBuilder: (Widget child, Animation<double> animation) {
-                        return FadeTransition(opacity: animation, child: child);
-                      },
+                      transitionBuilder:
+                          (Widget child, Animation<double> animation) {
+                            return FadeTransition(
+                              opacity: animation,
+                              child: child,
+                            );
+                          },
                       child: MarkerClusterLayerWidget(
                         // La Key se queda solo en la capa, no en el mapa
                         key: const ValueKey('cluster_layer'),
@@ -211,7 +226,7 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                           alignment: Alignment.center,
                           padding: const EdgeInsets.all(50),
                           showPolygon: false,
-                          zoomToBoundsOnClick: true, 
+                          zoomToBoundsOnClick: true,
                           markers: _buildMarkers(),
                           builder: (context, markers) {
                             return _ClusterWidget(count: markers.length);
@@ -232,9 +247,13 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
 
               return IgnorePointer(
                 ignoring: extent < 0.2,
-                child: ClipRect( // Necesario para que el blur no se salga del Stack
+                child: ClipRect(
+                  // Necesario para que el blur no se salga del Stack
                   child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: blurValue.clamp(0, 10), sigmaY: blurValue.clamp(0, 10)),
+                    filter: ImageFilter.blur(
+                      sigmaX: blurValue.clamp(0, 10),
+                      sigmaY: blurValue.clamp(0, 10),
+                    ),
                     child: Container(
                       color: Colors.black.withOpacity(opacity.clamp(0.0, 0.7)),
                     ),
@@ -243,39 +262,43 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
               );
             },
           ),
-          // El UI Overlay debe estar FUERA del ListenableBuilder del mapa 
+
+          // El UI Overlay debe estar FUERA del ListenableBuilder del mapa
           // para no re-renderizarse innecesariamente, o dentro de un Stack superior.
-          
           DraggableScrollableSheet(
             initialChildSize: 0.3, // 30% de la pantalla al inicio
-            minChildSize: 0.1,     // 10% mínimo
-            maxChildSize: 0.9,     // 90% máximo
+            minChildSize: 0.1, // 10% mínimo
+            maxChildSize: 0.9, // 90% máximo
             builder: (context, scrollController) {
-
               // Si la lista de posts generados está vacía, mostramos un indicador o mensaje
-                  if (_animationProvider.mockPosts.isEmpty) {
-                    return Container(
-                      color: Colors.white,
-                      child: const Center(
-                        child: Text(
-                          "No hay publicaciones recientes en el área.",
-                          style: TextStyle(color: Colors.grey),
-                        ),
-                      ),
-                    );
-                  }
-                return Expanded(
-                  child: ListView.builder(
-                    controller: scrollController,
-                    padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 20),
-                    itemCount: _animationProvider.mockPosts.length, // Usamos el número real de posts
-                    itemBuilder: (context, index) { 
-                    // LA MAGIA ESTÁ AQUÍ: En lugar de fabricar un MissionPostCard manual y aleatorio,
-                    // devolvemos la tarjeta que el Provider ya construyó y vinculó al usuario correspondiente.
-                      return _animationProvider.mockPosts[index];
-                    },
+              if (_animationProvider.mockPosts.isEmpty) {
+                return Container(
+                  color: Colors.white,
+                  child: const Center(
+                    child: Text(
+                      "No hay publicaciones recientes en el área.",
+                      style: TextStyle(color: Colors.grey),
+                    ),
                   ),
                 );
+              }
+              return Expanded(
+                child: ListView.builder(
+                  controller: scrollController,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: 20,
+                  ),
+                  itemCount: _animationProvider
+                      .mockPosts
+                      .length, // Usamos el número real de posts
+                  itemBuilder: (context, index) {
+                    // LA MAGIA ESTÁ AQUÍ: En lugar de fabricar un MissionPostCard manual y aleatorio,
+                    // devolvemos la tarjeta que el Provider ya construyó y vinculó al usuario correspondiente.
+                    return _animationProvider.mockPosts[index];
+                  },
+                ),
+              );
             },
           ),
           // LA LISTA (Solo aparece si _isListVisible es true)
@@ -284,22 +307,30 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
             Flexible(
               child: Container(
                 width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 100),
+                margin: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 100,
+                ),
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.black.withOpacity(1.0),
                   borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: Colors.white10)),
+                  border: Border.all(color: Colors.white10),
+                ),
                 // Limitamos la altura máxima para que no explote en pantallas pequeñas
                 constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.45, 
+                  maxHeight: MediaQuery.of(context).size.height * 0.45,
                 ),
                 child: ListView(
                   padding: EdgeInsets.zero,
-                  shrinkWrap: true, // Mantenlo para que la lista solo ocupe lo que necesita
-                  physics: const ClampingScrollPhysics(), // Evita rebotes extraños en columnas
+                  shrinkWrap:
+                      true, // Mantenlo para que la lista solo ocupe lo que necesita
+                  physics:
+                      const ClampingScrollPhysics(), // Evita rebotes extraños en columnas
                   // children: _buildUserList().toList(),
-                  children: _animationProvider.visibleUsers.map((user) => UserCard(user: user)).toList(),
+                  children: _animationProvider.visibleUsers
+                      .map((user) => UserCard(user: user))
+                      .toList(),
                 ),
               ),
             ),
@@ -323,7 +354,8 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                   return ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(), // Scroll suave estilo iOS
+                    physics:
+                        const BouncingScrollPhysics(), // Scroll suave estilo iOS
                     itemCount: mapProvider.visibleUsers.length,
                     itemBuilder: (context, index) {
                       final user = mapProvider.visibleUsers[index];
@@ -333,7 +365,7 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                 },
               ),
             ),
-          ), 
+          ),
           _buildUIOverlay(),
         ],
       ),
@@ -348,13 +380,11 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
         point: _animationProvider.getAnimatedPosition(index),
         width: isMe ? 70 : 55,
         height: isMe ? 70 : 55,
-        alignment: Alignment.center, 
+        alignment: Alignment.center,
         child: _AvatarMarker(url: user.avatarUrl, isMe: isMe, user: user),
       );
     });
   }
-
-
 
   Widget _buildUIOverlay() {
     return Stack(
@@ -373,9 +403,11 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                     // solo cambiamos el estado si hay usuarios visibles
                     if (_animationProvider.visibleUsers.isNotEmpty) {
                       setState(() {
-                        _isListVisible = !_isListVisible; // Alterna la visibilidad
-                        _animationProvider.visibleUsers.length; // DEBUG: Imprime el número de usuarios visibles al tocar el indicador
-
+                        _isListVisible =
+                            !_isListVisible; // Alterna la visibilidad
+                        _animationProvider
+                            .visibleUsers
+                            .length; // DEBUG: Imprime el número de usuarios visibles al tocar el indicador
                       });
                     } else {
                       // Correcto: Usar showDialog para "empujar" el widget a la pantalla
@@ -389,27 +421,33 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                                 backgroundColor: Colors.white.withOpacity(0.9),
                                 // Quitamos el Flexible y usamos un Container o SizedBox con ancho definido
                                 content: SizedBox(
-                                  width: MediaQuery.of(context).size.width * 0.9, // 90% del ancho de pantalla
+                                  width:
+                                      MediaQuery.of(context).size.width *
+                                      0.9, // 90% del ancho de pantalla
                                   child: Column(
-                                    mainAxisSize: MainAxisSize.min, // Importante: que la columna no ocupe toda la pantalla
+                                    mainAxisSize: MainAxisSize
+                                        .min, // Importante: que la columna no ocupe toda la pantalla
                                     children: [
                                       const SizedBox(height: 12),
-                                        Text(
-                                          textAlign: .center,
+                                      Text(
+                                        textAlign: .center,
                                         'No hay usuarios visibles en el área actual. Acércate o muévete para descubrir exploradores cercanos.',
                                         style: TextStyle(
-                                          background: Paint()..color = Colors.white.withOpacity(0.8),
-                                          color: Colors.black54, 
+                                          background: Paint()
+                                            ..color = Colors.white.withOpacity(
+                                              0.8,
+                                            ),
+                                          color: Colors.black54,
                                           fontSize: 13,
-
-                                        )),
+                                        ),
+                                      ),
                                       const SizedBox(height: 20),
                                       Text(
                                         textAlign: .center,
                                         'Proyectos que te podrían interesar',
                                         style: TextStyle(
-                                          color: Colors.black87, 
-                                          fontSize: 18, 
+                                          color: Colors.black87,
+                                          fontSize: 18,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -427,25 +465,40 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                                           itemBuilder: (context, index) {
                                             // final user = UserMarkerEntity.mock(index);
                                             // Obtenemos el usuario que ya fue creado por el .mock() en el Provider
-                                            final user = _animationProvider.users[index];
-                                            
+                                            final user =
+                                                _animationProvider.users[index];
+
                                             return AnimatedBuilder(
                                               animation: _pageController,
                                               builder: (context, child) {
                                                 double value = 1.0;
-                                                if (_pageController.position.haveDimensions) {
-                                                  value = (_pageController.page! - index).abs();
-                                                  value = (1 - (value * 0.1)).clamp(0.9, 1.0);
+                                                if (_pageController
+                                                    .position
+                                                    .haveDimensions) {
+                                                  value =
+                                                      (_pageController.page! -
+                                                              index)
+                                                          .abs();
+                                                  value = (1 - (value * 0.1))
+                                                      .clamp(0.9, 1.0);
                                                 }
-                                                return Transform.scale(scale: value, child: child);
+                                                return Transform.scale(
+                                                  scale: value,
+                                                  child: child,
+                                                );
                                               },
                                               child: ImageCarouselCard(
                                                 user: user,
                                                 imageUrl: user.avatarUrl,
                                                 title: user.name,
-                                                description: 'Estado: ${user.isOnline ? "En línea" : "Desconectado"}',
-                                                onFollowPressed: () => print('Siguiendo a ${user.name}'),
-                                                onSavePressed: () => print('Guardado ${user.name}'),
+                                                description:
+                                                    'Estado: ${user.isOnline ? "En línea" : "Desconectado"}',
+                                                onFollowPressed: () => print(
+                                                  'Siguiendo a ${user.name}',
+                                                ),
+                                                onSavePressed: () => print(
+                                                  'Guardado ${user.name}',
+                                                ),
                                               ),
                                             );
                                           },
@@ -456,19 +509,33 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                                       SingleChildScrollView(
                                         scrollDirection: Axis.horizontal,
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
                                           children: List.generate(
                                             50, // Numero total de puntos en el mock (ajusta según tu lógica real)
                                             (index) => AnimatedContainer(
-                                              duration: const Duration(milliseconds: 300),
-                                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                                              duration: const Duration(
+                                                milliseconds: 300,
+                                              ),
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 4,
+                                                  ),
                                               height: 8,
-                                              width: _currentPage == index ? 24 : 8,
+                                              width: _currentPage == index
+                                                  ? 24
+                                                  : 8,
                                               decoration: BoxDecoration(
-                                                color: _currentPage == index 
-                                                    ? const Color.fromARGB(255, 90, 156, 156) 
+                                                color: _currentPage == index
+                                                    ? const Color.fromARGB(
+                                                        255,
+                                                        90,
+                                                        156,
+                                                        156,
+                                                      )
                                                     : Colors.grey,
-                                                borderRadius: BorderRadius.circular(4),
+                                                borderRadius:
+                                                    BorderRadius.circular(4),
                                               ),
                                             ),
                                           ),
@@ -480,20 +547,23 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                               );
                             },
                           );
-  
                         },
                       );
                     }
                   },
-                  
+
                   child: Row(
                     children: [
-                      const Icon(Icons.public, color: Colors.cyanAccent, size: 22),
+                      const Icon(
+                        Icons.public,
+                        color: Colors.cyanAccent,
+                        size: 22,
+                      ),
                       const SizedBox(width: 8),
                       Text(
                         "${_animationProvider.visibleUsers.length} usuarios visibles",
                         style: const TextStyle(
-                          color: Colors.white, 
+                          color: Colors.white,
                           fontWeight: FontWeight.w500,
                           fontSize: 12,
                           letterSpacing: 1.1,
@@ -509,7 +579,8 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                   height: 24,
                   width: 24,
                   child: PopupMenuButton<String>(
-                    splashRadius: 28, // Controla el tamaño del círculo al tocar el icono
+                    splashRadius:
+                        28, // Controla el tamaño del círculo al tocar el icono
                     popUpAnimationStyle: AnimationStyle(
                       curve: Curves.easeInOutQuart, // Efecto de ... al abrir
                       duration: const Duration(milliseconds: 500),
@@ -523,14 +594,17 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                     // 2. Reducir el tamaño del botón (el área de toque)
                     padding: EdgeInsets.zero,
                     icon: Container(
-                      padding: const EdgeInsets.all(0), // Espacio interno del icono
+                      padding: const EdgeInsets.all(
+                        0,
+                      ), // Espacio interno del icono
                       decoration: BoxDecoration(
-                        color: Colors.transparent, // Fondo opcional para visibilidad
+                        color: Colors
+                            .transparent, // Fondo opcional para visibilidad
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
-                        Icons.filter_list, 
-                        color: Colors.white, 
+                        Icons.filter_list,
+                        color: Colors.white,
                         size: 24,
                       ),
                     ),
@@ -550,18 +624,22 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                     },
                     itemBuilder: (BuildContext context) => [
                       // Opción Dinámica: Cambia texto e icono según el estado
-                      PopupMenuItem(padding: EdgeInsets.only(left: 8),
+                      PopupMenuItem(
+                        padding: EdgeInsets.only(left: 8),
                         value: 'tema',
                         child: Row(
                           children: [
-                            Icon(isDark ? Icons.light_mode : Icons.dark_mode, color: Colors.white70),
+                            Icon(
+                              isDark ? Icons.light_mode : Icons.dark_mode,
+                              color: Colors.white70,
+                            ),
                             const SizedBox(width: 10),
                             Text(isDark ? "Modo Claro" : "Modo Oscuro"),
                           ],
                         ),
                       ),
                       const PopupMenuDivider(), // Una línea divisoria estética
-                       PopupMenuItem(
+                      PopupMenuItem(
                         value: 'amigos',
                         child: ListTile(
                           onTap: () {
@@ -577,12 +655,15 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                         child: ListTile(
                           onTap: () {
                             // Lógica para mostrar favoritos
-                            Navigator.pop(context); // Cierra el menú después de seleccionar
+                            Navigator.pop(
+                              context,
+                            ); // Cierra el menú después de seleccionar
                             Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (context) => ChangeNotifierProvider.value(
-                                  value: _animationProvider, // La instancia que ya tienes en el Mapa
+                                  value:
+                                      _animationProvider, // La instancia que ya tienes en el Mapa
                                   child: const FavoritesScreen(),
                                 ),
                               ),
@@ -598,13 +679,17 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
                         child: ListTile(
                           onTap: () {
                             // Lógica para mostrar guardados
-                            Navigator.pop(context); // Cierra el menú después de seleccionar
+                            Navigator.pop(
+                              context,
+                            ); // Cierra el menú después de seleccionar
                             Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (context) => ChangeNotifierProvider.value(
-                                  value: _animationProvider, // La instancia que ya tienes en el Mapa
-                                  child: Placeholder(), // Reutilizamos la pantalla de favoritos para guardados por simplicidad
+                                  value:
+                                      _animationProvider, // La instancia que ya tienes en el Mapa
+                                  child:
+                                      Placeholder(), // Reutilizamos la pantalla de favoritos para guardados por simplicidad
                                 ),
                               ),
                             );
@@ -621,7 +706,7 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
             ],
           ),
         ),
-      ]
+      ],
     );
   }
 
@@ -638,7 +723,7 @@ class _GlobalMapScreenState extends State<GlobalMapScreen> with SingleTickerProv
             color: Colors.cyanAccent.withOpacity(0.1),
             blurRadius: 10,
             spreadRadius: 2,
-          )
+          ),
         ],
       ),
       child: child,
@@ -662,7 +747,10 @@ class _ClusterWidget extends StatelessWidget {
       child: Center(
         child: Text(
           '$count',
-          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );
@@ -674,7 +762,11 @@ class _AvatarMarker extends StatelessWidget {
   final bool isMe;
   final UserMarkerEntity user; // <--- Recibimos el objeto completo
 
-  const _AvatarMarker({required this.url, required this.isMe, required this.user}); // <--- Requerimos el usuario completo
+  const _AvatarMarker({
+    required this.url,
+    required this.isMe,
+    required this.user,
+  }); // <--- Requerimos el usuario completo
 
   @override
   Widget build(BuildContext context) {
@@ -682,12 +774,13 @@ class _AvatarMarker extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(
-          strokeAlign: BorderSide.strokeAlignOutside, // Asegura que el borde no recorte el avatar
-          color: isMe ? Colors.yellowAccent : Colors.cyanAccent, 
-          width: 1.5
+          strokeAlign: BorderSide
+              .strokeAlignOutside, // Asegura que el borde no recorte el avatar
+          color: isMe ? Colors.yellowAccent : Colors.cyanAccent,
+          width: 1.5,
         ),
         boxShadow: const [
-          BoxShadow(color: Colors.black45, blurRadius: 4, spreadRadius: 1)
+          BoxShadow(color: Colors.black45, blurRadius: 4, spreadRadius: 1),
         ],
       ),
       child: InkWell(
@@ -727,8 +820,14 @@ class _AvatarMarker extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    isMe ? "Tú" : user.name, // <--- Mostramos el nombre real del usuario
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    isMe
+                        ? "Tú"
+                        : user.name, // <--- Mostramos el nombre real del usuario
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -746,18 +845,21 @@ class _AvatarMarker extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.cyanAccent,
                       foregroundColor: Colors.black87,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                        ),
                     itemCount: 6, // Número de miniaturas de posts recientes
                     itemBuilder: (context, index) {
                       return Container(
@@ -767,7 +869,9 @@ class _AvatarMarker extends StatelessWidget {
                           color: Colors.grey[800],
                           borderRadius: BorderRadius.circular(8),
                           image: DecorationImage(
-                            image: NetworkImage("https://picsum.photos/200/200?random=$index"),
+                            image: NetworkImage(
+                              "https://picsum.photos/200/200?random=$index",
+                            ),
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -776,33 +880,39 @@ class _AvatarMarker extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 16),
-    
-              // VALIDACIÓN DINÁMICA
-              user.postsData.isEmpty 
-                ? const Text("Este explorador no ha compartido señales aún.", 
-                      style: TextStyle(color: Colors.white54))
-                : GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                    ),
-                    itemCount: user.postsData.length, // Dinámico
-                    itemBuilder: (context, index) {
-                      final post = user.postsData[index]; // Obtenemos el PostData real
-                      return Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          image: DecorationImage(
-                            image: NetworkImage(post.imageUrl), // Imagen real del post
-                            fit: BoxFit.cover,
-                          ),
+
+                  // VALIDACIÓN DINÁMICA
+                  user.postsData.isEmpty
+                      ? const Text(
+                          "Este explorador no ha compartido señales aún.",
+                          style: TextStyle(color: Colors.white54),
+                        )
+                      : GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 8,
+                                crossAxisSpacing: 8,
+                              ),
+                          itemCount: user.postsData.length, // Dinámico
+                          itemBuilder: (context, index) {
+                            final post = user
+                                .postsData[index]; // Obtenemos el PostData real
+                            return Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                image: DecorationImage(
+                                  image: NetworkImage(
+                                    post.imageUrl,
+                                  ), // Imagen real del post
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            );
+                          },
                         ),
-                      );
-                    },
-                  ),
                 ],
               ),
             ),
@@ -817,4 +927,3 @@ class _AvatarMarker extends StatelessWidget {
     );
   }
 }
-
