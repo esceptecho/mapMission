@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:the_mm_app/features/map/presentation/bloc/map_animation_provider.dart';
 import 'package:the_mm_app/features/map/presentation/widgets/image_carrusel_card.dart';
 import 'dart:async';

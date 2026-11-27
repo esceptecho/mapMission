@@ -1,5 +1,5 @@
 import 'package:latlong2/latlong.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Interpolación lineal para coordenadas geográficas.
 /// Esencial para la transición suave de Fase 1 a Fase 2.

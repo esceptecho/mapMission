@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../bloc/map_animation_provider.dart';
@@ -34,7 +34,7 @@ class HighPerformanceUserPainter extends CustomPainter {
         final bool isMe = user.id == myId;
 
         // Dibujar sombra/aura
-        paint.color = isMe ? Colors.yellowAccent.withOpacity(0.5) : Colors.cyanAccent.withOpacity(0.3);
+        paint.color = isMe ? Colors.yellowAccent.withValues(alpha: 0.5) : Colors.cyanAccent.withValues(alpha: 0.3);
         // El método drawCircle usa ese radio para el tamaño físico en pantalla
         canvas.drawCircle(offset, isMe ? 12.0 : 8.0, paint);
 
